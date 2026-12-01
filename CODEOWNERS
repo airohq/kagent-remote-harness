@@ -14,7 +14,15 @@
 /.github/            @ernoaapa
 /.markdownlint.yaml  @ernoaapa
 
-# The security model.
+# The runner gives an agent code execution on a person's machine: its
+# token check, limits and protocol.
+/runner/           @ernoaapa
+/wire/             @ernoaapa
+/docs/protocol.md  @ernoaapa
 /docs/security.md  @ernoaapa
+
+# The runner's dependencies, which Dependabot bumps.
+/runner/go.mod
+/runner/go.sum
 
 /CODEOWNERS  @ernoaapa
