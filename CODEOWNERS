@@ -1,16 +1,32 @@
 # A change to a path listed here waits for its owner's review before it
-# merges. The reviewer agent reads this file, requests the review and
-# assigns the PR. The last matching pattern wins.
+# merges. The last matching pattern wins.
 
-# The runner gives an agent code execution on a person's machine, and
-# merging publishes its images, so a person reviews everything by default.
-*                   @ernoaapa
+# Everything else merges once the agents and CI pass it. When an agent finds
+# that a change needs a person, its check asks them to endorse it, and the
+# pull request waits for their approval.
+*
 
-# Documentation is reviewed by the reviewer agent alone, except the
-# security model.
-/README.md
-/docs/
-/docs/security.md   @ernoaapa
+# How the agents work: their config and instructions.
+/.adlc/     @ernoaapa
+/AGENTS.md  @ernoaapa
 
-/CODEOWNERS         @ernoaapa
-/.adlc/             @ernoaapa
+# CI, checks and releases.
+/.github/            @ernoaapa
+/.markdownlint.yaml  @ernoaapa
+
+# The runner gives an agent code execution on a person's machine: its
+# token check, limits, protocol, CLI defaults, the relay that holds its
+# token, and the images that run it.
+/runner/           @ernoaapa
+/wire/             @ernoaapa
+/cmd/              @ernoaapa
+/internal/         @ernoaapa
+/Dockerfile        @ernoaapa
+/docs/protocol.md  @ernoaapa
+/docs/security.md  @ernoaapa
+
+# The runner's dependencies, which Dependabot bumps.
+/runner/go.mod
+/runner/go.sum
+
+/CODEOWNERS  @ernoaapa
