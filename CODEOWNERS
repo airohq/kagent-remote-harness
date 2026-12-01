@@ -15,9 +15,13 @@
 /.markdownlint.yaml  @ernoaapa
 
 # The runner gives an agent code execution on a person's machine: its
-# token check, limits and protocol.
+# token check, limits, protocol, CLI defaults, the relay that holds its
+# token, and the images that run it.
 /runner/           @ernoaapa
 /wire/             @ernoaapa
+/cmd/              @ernoaapa
+/internal/         @ernoaapa
+/Dockerfile        @ernoaapa
 /docs/protocol.md  @ernoaapa
 /docs/security.md  @ernoaapa
 
