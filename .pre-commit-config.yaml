@@ -1,0 +1,69 @@
+# pre-commit framework config: https://pre-commit.com
+#
+# One-time setup:
+#   brew install pre-commit   # or: pipx install pre-commit
+#   pre-commit install
+#
+# Run across the repository: pre-commit run --all-files
+#
+# The same checks as CI (.github/workflows/ci.yml), on the files a commit
+# changes. The runner is a module of its own (go.work).
+fail_fast: true
+repos:
+  # General file hygiene
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-yaml
+        args: [--allow-multiple-documents]
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: detect-private-key
+
+  # Markdown style; rules live in .markdownlint.yaml.
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: v0.23.1
+    hooks:
+      - id: markdownlint-cli2
+
+  - repo: local
+    hooks:
+      - id: go-fmt
+        name: gofmt
+        entry: gofmt -l -w
+        language: system
+        types: [go]
+
+      - id: go-mod-tidy
+        name: go mod tidy
+        entry: sh -c 'go mod tidy -diff && cd runner && go mod tidy -diff'
+        language: system
+        files: (\.go|go\.mod|go\.sum)$
+        pass_filenames: false
+
+      - id: go-vet
+        name: go vet
+        entry: go vet ./... ./runner/...
+        language: system
+        types: [go]
+        pass_filenames: false
+
+      # CI adds -race.
+      - id: go-test
+        name: go test
+        entry: go test ./... ./runner/...
+        language: system
+        types: [go]
+        pass_filenames: false
+
+      # Known vulnerabilities that the runner and the remote harness reach,
+      # as CI checks them. CI also reports the kagent harness's, without
+      # failing.
+      - id: govulncheck
+        name: govulncheck
+        entry: go run golang.org/x/vuln/cmd/govulncheck@latest ./runner/... ./wire ./cmd/remote-harness
+        language: system
+        files: (\.go|go\.mod|go\.sum)$
+        pass_filenames: false

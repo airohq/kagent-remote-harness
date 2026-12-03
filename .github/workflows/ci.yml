@@ -8,12 +8,67 @@ on:
 permissions:
   contents: read
 
+# A new push to a PR cancels its older run. A run on main is never cancelled
+# midway; when merges queue up, the newest waiting run (with every commit) runs.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Whether a PR changes anything beyond documentation. A PR that changes only
+  # documentation skips the Go jobs, and a skipped job counts as passed for a
+  # required check. Pushes to main check everything.
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      code: ${{ github.event_name != 'pull_request' || steps.filter.outputs.code == 'true' }}
+    steps:
+      - id: filter
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          predicate-quantifier: some-with-excludes
+          filters: |
+            code:
+              - '**'
+              - '!*.md'
+              - '!docs/**'
+              - '!.adlc/**'
+              - '!.claude/**'
+              - '!LICENSE'
+              - '!CODEOWNERS'
+
+  # The local pre-commit hooks (.pre-commit-config.yaml).
+  pre-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2  # a PR's merge commit and its base
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      # A PR checks the files it changes, as the local hook does; main and a
+      # change to the hooks check every file. The jobs below run the hooks
+      # in SKIP, in full.
+      - name: pre-commit
+        env:
+          SKIP: go-vet,go-test,govulncheck
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet HEAD^1 HEAD -- .pre-commit-config.yaml; then
+            set -- --from-ref HEAD^1 --to-ref HEAD
+          else
+            set -- --all-files
+          fi
+          pipx run pre-commit run "$@" --show-diff-on-failure
+
   test:
+    needs: changes
+    # Runs in full if the changes job itself fails.
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.code == 'true') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
