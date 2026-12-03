@@ -34,8 +34,8 @@ a conversation to its machine (see [Sessions](#sessions)).
 ### `POST /v1/turn`
 
 The host selects the working directory when starting the supervisor. A turn
-cannot request a host mount. Native coding-agent arguments are local worker settings. They apply across
-turns, including when resuming a conversation.
+cannot request a host mount. Native coding-agent arguments are local worker
+settings. They apply across turns, including when resuming a conversation.
 
 ```json
 {
@@ -165,11 +165,11 @@ descriptions of recognized failures appear in verbose logs.
 A transport can also launch `remote-harness supervise --socket PATH --name NAME`
 with a freshly generated `REMOTE_HARNESS_TOKEN`. An explicit `--sandbox TYPE`
 selects the execution environment. The helper also accepts the original
-`--runner TYPE` spelling. Omission uses the helper's default (`container`). Use a socket in a private
-directory. The helper serves the same HTTP v1 protocol there. A successful
-authenticated info request confirms readiness and leaves the worker cold.
-Setting `REMOTE_HARNESS_PARENT_PIPE=1` asks the supervisor to stop when its
-parent closes standard input.
+`--runner TYPE` spelling. Omission uses the helper's default (`container`). Use
+a socket in a private directory. The helper serves the same HTTP v1 protocol
+there. A successful authenticated info request confirms readiness and leaves the
+worker cold. Setting `REMOTE_HARNESS_PARENT_PIPE=1` asks the supervisor to stop
+when its parent closes standard input.
 
 Inside the worker container, the engine attachment carries one JSON
 `TurnRequest` per line on standard input and the v1 events on standard
@@ -177,4 +177,7 @@ output. Only one turn is in flight. The supervisor supplies the machine
 identity on the HTTP session event. EOF, timeout or cancellation releases
 the worker. The supervisor never replays a turn after losing the stream.
 
-An embedding application may provide a local Codex or Claude Code login volume independently of a worker’s workspace. Selection, rotation and retention of the login happen on the container engine. The turn and tunnel protocols carry no provider credentials during sign-in.
+An embedding application may provide a local Codex or Claude Code login volume
+independently of a worker’s workspace. Selection, rotation and retention of the
+login happen on the container engine. The turn and tunnel protocols carry no
+provider credentials during sign-in.
