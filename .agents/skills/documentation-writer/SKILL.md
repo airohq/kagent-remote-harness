@@ -7,7 +7,10 @@ metadata:
 
 # Documentation
 
-Rules in the repository's `AGENTS.md` take precedence over this skill.
+Rules in the repository's `AGENTS.md` take precedence over this skill. When
+`docs/AGENTS.md` exists, read it before changing documentation: it holds the
+rules of that repository alone, such as its readers, its pages, its diagram
+styles, and its checks.
 
 ## Choose the page
 
@@ -111,7 +114,8 @@ the reader can check.
 Use a diagram when it makes a relationship, sequence, or dependency easier to
 understand than prose alone. Give each diagram one clear point. Use Mermaid
 code blocks unless the repository already draws its diagrams another way.
-Don't set colors in a diagram, so it follows the light and dark themes.
+Don't set colors in a diagram, so it follows the light and dark themes. Keep
+node and edge labels short: a wide diagram is scaled down to fit the page.
 
 ## Format and check
 
@@ -124,7 +128,7 @@ Before finishing:
 - Review changed claims against their sources, check page ownership, and
   remove duplicated explanations.
 - Run the documentation checks the repository defines. Look in `AGENTS.md`,
-  the `Makefile`, `.pre-commit-config.yaml`, and `package.json` for
+  `docs/AGENTS.md`, the `Makefile`, `.pre-commit-config.yaml`, and `package.json` for
   markdownlint, link checks, generated docs, or a site build.
 - When the repository builds a docs site, validate it, and preview changes to
   layout or navigation. For a docmd site, use the `docmd-skills` skill when
@@ -141,4 +145,4 @@ edit this file. Open a pull request against `skills/documentation-writer/` in
 the repository named in `metadata.source`, and say what you learned and in
 which repository. If you cannot open one, tell the user what should change.
 A rule that applies to one repository only belongs in that repository's
-`AGENTS.md`.
+`docs/AGENTS.md`.
