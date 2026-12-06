@@ -128,8 +128,9 @@ Before finishing:
 - Review changed claims against their sources, check page ownership, and
   remove duplicated explanations.
 - Run the documentation checks the repository defines. Look in `AGENTS.md`,
-  `docs/AGENTS.md`, the `Makefile`, `.pre-commit-config.yaml`, and `package.json` for
-  markdownlint, link checks, generated docs, or a site build.
+  `docs/AGENTS.md`, the `Makefile`, `.pre-commit-config.yaml`, and
+  `package.json` for markdownlint, link checks, generated docs, or a site
+  build.
 - When the repository builds a docs site, validate it, and preview changes to
   layout or navigation. For a docmd site, use the `docmd-skills` skill when
   it is installed; the rules here take precedence over the generic defaults in
