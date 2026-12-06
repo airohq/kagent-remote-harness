@@ -28,6 +28,9 @@ people changing this repository; keep it short.
   `--log-content`.
 - **On a kagent bump, start the harness with config delivered the way the new
   kagent delivers it** (today, the bootstrap bundle), not only compile it.
+- **A pull request states what a person must do or check after the
+  merge**, under "Manual steps" and "Verify after merge". Leave a section
+  out when it has nothing to say.
 
 ## Checks
 
