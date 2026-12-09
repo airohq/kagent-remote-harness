@@ -67,3 +67,13 @@ repos:
         language: system
         files: (\.go|go\.mod|go\.sum)$
         pass_filenames: false
+
+      # The installed skills match apm.lock.yaml: nobody edited one here, and
+      # the version the lock names is the one installed. Change a skill in
+      # its source repository; see apm.yml.
+      - id: apm-lock
+        name: skills match apm.lock.yaml
+        entry: python3 .github/scripts/check-skills.py
+        language: system
+        files: ^(\.agents/skills/|apm\.yml$|apm\.lock\.yaml$)
+        pass_filenames: false

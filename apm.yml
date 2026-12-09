@@ -1,0 +1,14 @@
+# Agent skills this repository installs with APM (github.com/microsoft/apm).
+# Change a skill in its source repository, not here. Dependabot proposes
+# new versions, and the Skills workflow installs them on the pull request.
+#
+# To install by hand, use the APM version Dependabot runs, so both write
+# the same lock format: uvx --from apm-cli==0.34.0 apm install
+name: kagent-remote-harness
+version: 0.0.0
+# Skills are installed to .agents/skills; .claude/skills links to them.
+targets:
+  - agent-skills
+dependencies:
+  apm:
+    - airohq/agent-skills/skills/documentation-writer#v0.2.0
