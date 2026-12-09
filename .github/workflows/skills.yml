@@ -37,14 +37,15 @@ jobs:
         env:
           SKILLS_READ_KEY: ${{ secrets.SKILLS_READ_KEY }}
         run: |
-          # The skills' repository is private. APM clones over HTTPS; send
-          # it over SSH with the read-only deploy key instead.
+          # Our skills' repository is private. APM clones over HTTPS; send
+          # our repositories over SSH with the read-only deploy key instead.
+          # Public repositories still go over HTTPS.
           key="$RUNNER_TEMP/read_key"
           install -m 600 /dev/null "$key"
           printf '%s\n' "$SKILLS_READ_KEY" > "$key"
           printf '%s\n' "$GITHUB_HOST_KEY" > "$RUNNER_TEMP/known_hosts"
           export GIT_CONFIG_GLOBAL="$RUNNER_TEMP/gitconfig"
-          git config --global url."git@github.com:".insteadOf https://github.com/
+          git config --global url."git@github.com:airohq/".insteadOf https://github.com/airohq/
           export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts -o StrictHostKeyChecking=yes"
           pipx run --spec apm-cli==0.34.0 apm install
           rm -f "$key"
@@ -67,6 +68,9 @@ jobs:
             echo "The installed skills already match apm.lock.yaml."
             exit 0
           fi
+          # No git hooks: the install must not be able to plant one that
+          # runs with the push key.
+          git config core.hooksPath /dev/null
           git -c user.name="github-actions[bot]" \
             -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -m "Install the skills that apm.lock.yaml names"
