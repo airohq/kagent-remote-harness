@@ -3,8 +3,8 @@
 # in .agents/skills would stay behind and the apm-lock hook fails. This job
 # installs them and pushes the result to the pull request's branch.
 #
-# The two keys are Dependabot secrets only, never Actions secrets: then only
-# a run that Dependabot starts can read them, and a branch that changes this
+# The push key is a Dependabot secret only, never an Actions secret: then only
+# a run that Dependabot starts can read it, and a branch that changes this
 # file can't. A person who changes apm.yml runs apm install themselves.
 name: Skills
 
@@ -33,22 +33,10 @@ jobs:
           ref: ${{ github.event.pull_request.head.ref }}
           persist-credentials: false
       # The APM version Dependabot runs, so both write the same lock format.
+      # The skills' repositories are public, so the install needs no key.
       - name: Install the skills apm.yml names
-        env:
-          SKILLS_READ_KEY: ${{ secrets.SKILLS_READ_KEY }}
         run: |
-          # Our skills' repository is private. APM clones over HTTPS; send
-          # our repositories over SSH with the read-only deploy key instead.
-          # Public repositories still go over HTTPS.
-          key="$RUNNER_TEMP/read_key"
-          install -m 600 /dev/null "$key"
-          printf '%s\n' "$SKILLS_READ_KEY" > "$key"
-          printf '%s\n' "$GITHUB_HOST_KEY" > "$RUNNER_TEMP/known_hosts"
-          export GIT_CONFIG_GLOBAL="$RUNNER_TEMP/gitconfig"
-          git config --global url."git@github.com:airohq/".insteadOf https://github.com/airohq/
-          export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts -o StrictHostKeyChecking=yes"
           pipx run --spec apm-cli==0.34.0 apm install
-          rm -f "$key"
           python3 .github/scripts/check-skills.py
       # The push key is added only here, after the install has run. A deploy
       # key rather than the workflow's token: GitHub starts no CI run for a
@@ -75,6 +63,7 @@ jobs:
             -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -m "Install the skills that apm.lock.yaml names"
           key="$RUNNER_TEMP/push_key"
+          printf '%s\n' "$GITHUB_HOST_KEY" > "$RUNNER_TEMP/known_hosts"
           install -m 600 /dev/null "$key"
           printf '%s\n' "$SKILLS_PUSH_KEY" > "$key"
           GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts -o StrictHostKeyChecking=yes" \
