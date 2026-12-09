@@ -4,8 +4,8 @@ dependencies:
 - repo_url: airohq/agent-skills
   name: documentation-writer
   host: github.com
-  resolved_commit: 4c83913c6629ae088fd11dcb2597d37475b1ec2b
-  resolved_ref: v0.2.0
+  resolved_commit: ac6aa16fda742bb93ca03fe706884de67846e9ce
+  resolved_ref: v0.2.1
   version: unknown
   virtual_path: skills/documentation-writer
   is_virtual: true

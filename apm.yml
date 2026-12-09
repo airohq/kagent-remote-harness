@@ -11,4 +11,4 @@ targets:
   - agent-skills
 dependencies:
   apm:
-    - airohq/agent-skills/skills/documentation-writer#v0.2.0
+    - airohq/agent-skills/skills/documentation-writer#v0.2.1
