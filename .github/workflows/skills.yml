@@ -1,6 +1,6 @@
 # Installs the skill versions a pull request names. Dependabot changes only
 # apm.yml and apm.lock.yaml, so the installed copies in .agents/skills
-# would stay behind and the apm-lock hook would fail. This job installs
+# would stay behind and the apm-lock hook fails. This job installs
 # them and pushes the result to the pull request's branch.
 name: Skills
 
@@ -40,7 +40,7 @@ jobs:
           git config --global url."git@github.com:".insteadOf https://github.com/
           export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/read_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
           pipx run --spec apm-cli==0.34.0 apm install
-          pipx run --spec apm-cli==0.34.0 apm audit --ci
+          python3 .github/scripts/check-skills.py
       - name: Push the installed skills
         run: |
           git add -A

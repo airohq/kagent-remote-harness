@@ -68,16 +68,12 @@ repos:
         files: (\.go|go\.mod|go\.sum)$
         pass_filenames: false
 
-      # The installed skills match apm.lock.yaml. Change a skill in its
-      # source repository, then install the new version here; see apm.yml.
-      # Skipped where neither uvx nor pipx is installed; CI has pipx.
+      # The installed skills match apm.lock.yaml: nobody edited one here, and
+      # the version the lock names is the one installed. Change a skill in
+      # its source repository; see apm.yml.
       - id: apm-lock
         name: skills match apm.lock.yaml
-        entry: >-
-          sh -c 'if command -v uvx >/dev/null; then set -- uvx --from apm-cli==0.34.0;
-          elif command -v pipx >/dev/null; then set -- pipx run --spec apm-cli==0.34.0;
-          else echo "Neither uvx nor pipx is installed: skipped, CI checks it."; exit 0; fi;
-          "$@" apm audit --ci'
+        entry: python3 .github/scripts/check-skills.py
         language: system
-        files: ^(\.agents/skills/|\.claude/skills/|apm\.yml$|apm\.lock\.yaml$)
+        files: ^(\.agents/skills/|apm\.yml$|apm\.lock\.yaml$)
         pass_filenames: false
