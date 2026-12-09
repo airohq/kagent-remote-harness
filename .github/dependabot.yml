@@ -23,12 +23,14 @@ updates:
       interval: weekly
     cooldown:
       default-days: 3
-  # The agent skills in apm.yml. They come from our own repository, so a
-  # new version doesn't wait. Dependabot changes apm.yml and apm.lock.yaml;
-  # the Skills workflow then installs the new version on the pull request.
+  # The agent skills in apm.yml. Our own skills don't wait; any others
+  # wait like every dependency. Dependabot changes apm.yml and
+  # apm.lock.yaml; the Skills workflow then installs the new version on the
+  # pull request.
   - package-ecosystem: apm
     directory: /
     schedule:
       interval: daily
     cooldown:
-      default-days: 0
+      default-days: 3
+      exclude: ["airohq/*"]
