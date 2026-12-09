@@ -1,7 +1,11 @@
-# Installs the skill versions a pull request names. Dependabot changes only
-# apm.yml and apm.lock.yaml, so the installed copies in .agents/skills
-# would stay behind and the apm-lock hook fails. This job installs
-# them and pushes the result to the pull request's branch.
+# Installs the skill versions a pull request of Dependabot's names.
+# Dependabot changes only apm.yml and apm.lock.yaml, so the installed copies
+# in .agents/skills would stay behind and the apm-lock hook fails. This job
+# installs them and pushes the result to the pull request's branch.
+#
+# The two keys are Dependabot secrets only, never Actions secrets: then only
+# a run that Dependabot starts can read them, and a branch that changes this
+# file can't. A person who changes apm.yml runs apm install themselves.
 name: Skills
 
 on:
@@ -15,18 +19,19 @@ concurrency:
   group: skills-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # GitHub's SSH host key, from https://api.github.com/meta.
+  GITHUB_HOST_KEY: github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+
 jobs:
   install:
-    # A fork's pull request can't read the keys.
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.actor == 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
-      # The push below uses this deploy key rather than the workflow's
-      # token: GitHub starts no CI run for a push made with the token.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.ref }}
-          ssh-key: ${{ secrets.SKILLS_PUSH_KEY }}
+          persist-credentials: false
       # The APM version Dependabot runs, so both write the same lock format.
       - name: Install the skills apm.yml names
         env:
@@ -34,16 +39,30 @@ jobs:
         run: |
           # The skills' repository is private. APM clones over HTTPS; send
           # it over SSH with the read-only deploy key instead.
-          install -m 600 /dev/null "$RUNNER_TEMP/read_key"
-          printf '%s\n' "$SKILLS_READ_KEY" > "$RUNNER_TEMP/read_key"
+          key="$RUNNER_TEMP/read_key"
+          install -m 600 /dev/null "$key"
+          printf '%s\n' "$SKILLS_READ_KEY" > "$key"
+          printf '%s\n' "$GITHUB_HOST_KEY" > "$RUNNER_TEMP/known_hosts"
           export GIT_CONFIG_GLOBAL="$RUNNER_TEMP/gitconfig"
           git config --global url."git@github.com:".insteadOf https://github.com/
-          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/read_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts -o StrictHostKeyChecking=yes"
           pipx run --spec apm-cli==0.34.0 apm install
+          rm -f "$key"
           python3 .github/scripts/check-skills.py
+      # The push key is added only here, after the install has run. A deploy
+      # key rather than the workflow's token: GitHub starts no CI run for a
+      # push made with the token.
       - name: Push the installed skills
+        env:
+          SKILLS_PUSH_KEY: ${{ secrets.SKILLS_PUSH_KEY }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
-          git add -A
+          git add -- .agents/skills apm.lock.yaml
+          if [ -n "$(git status --porcelain | grep -v '^[MADR]  ')" ]; then
+            echo "apm install changed files outside .agents/skills and apm.lock.yaml:"
+            git status --porcelain
+            exit 1
+          fi
           if git diff --cached --quiet; then
             echo "The installed skills already match apm.lock.yaml."
             exit 0
@@ -51,4 +70,9 @@ jobs:
           git -c user.name="github-actions[bot]" \
             -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -m "Install the skills that apm.lock.yaml names"
-          git push
+          key="$RUNNER_TEMP/push_key"
+          install -m 600 /dev/null "$key"
+          printf '%s\n' "$SKILLS_PUSH_KEY" > "$key"
+          GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts -o StrictHostKeyChecking=yes" \
+            git push "git@github.com:$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$BRANCH"
+          rm -f "$key"
