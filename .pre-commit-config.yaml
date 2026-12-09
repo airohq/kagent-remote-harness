@@ -68,15 +68,16 @@ repos:
         files: (\.go|go\.mod|go\.sum)$
         pass_filenames: false
 
-      # The installed skills match skills-lock.json. Change a skill in the
-      # repository the lock names as its source, then update the copy here
-      # with: npx skills update --project --yes
-      - id: skills-lock
-        name: skills match skills-lock.json
+      # The installed skills match apm.lock.yaml. Change a skill in its
+      # source repository, then install the new version here; see apm.yml.
+      # Skipped where neither uvx nor pipx is installed; CI has pipx.
+      - id: apm-lock
+        name: skills match apm.lock.yaml
         entry: >-
-          sh -c 'out=$(DISABLE_TELEMETRY=1 npx --yes skills@1.10.1 list --json) || exit 1;
-          if printf "%s" "$out" | grep -B14 -E "\"status\": \"(modified|missing)\"";
-          then echo "An installed skill differs from skills-lock.json. Revert it, and change the skill in its source repository."; exit 1; fi'
+          sh -c 'if command -v uvx >/dev/null; then set -- uvx --from apm-cli==0.34.0;
+          elif command -v pipx >/dev/null; then set -- pipx run --spec apm-cli==0.34.0;
+          else echo "Neither uvx nor pipx is installed: skipped, CI checks it."; exit 0; fi;
+          "$@" apm audit --ci'
         language: system
-        files: ^(\.agents/skills/|\.claude/skills/|skills-lock\.json$)
+        files: ^(\.agents/skills/|\.claude/skills/|apm\.yml$|apm\.lock\.yaml$)
         pass_filenames: false

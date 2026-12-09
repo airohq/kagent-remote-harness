@@ -2,3 +2,6 @@
 *.env
 .env*
 !.env.example
+
+# APM: downloaded packages; the installed skills are in .agents/skills
+apm_modules/

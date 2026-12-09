@@ -1,0 +1,54 @@
+# Installs the skill versions a pull request names. Dependabot changes only
+# apm.yml and apm.lock.yaml, so the installed copies in .agents/skills
+# would stay behind and the apm-lock hook would fail. This job installs
+# them and pushes the result to the pull request's branch.
+name: Skills
+
+on:
+  pull_request:
+    paths: [apm.yml, apm.lock.yaml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skills-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install:
+    # A fork's pull request can't read the keys.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      # The push below uses this deploy key rather than the workflow's
+      # token: GitHub starts no CI run for a push made with the token.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          ssh-key: ${{ secrets.SKILLS_PUSH_KEY }}
+      # The APM version Dependabot runs, so both write the same lock format.
+      - name: Install the skills apm.yml names
+        env:
+          SKILLS_READ_KEY: ${{ secrets.SKILLS_READ_KEY }}
+        run: |
+          # The skills' repository is private. APM clones over HTTPS; send
+          # it over SSH with the read-only deploy key instead.
+          install -m 600 /dev/null "$RUNNER_TEMP/read_key"
+          printf '%s\n' "$SKILLS_READ_KEY" > "$RUNNER_TEMP/read_key"
+          export GIT_CONFIG_GLOBAL="$RUNNER_TEMP/gitconfig"
+          git config --global url."git@github.com:".insteadOf https://github.com/
+          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/read_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          pipx run --spec apm-cli==0.34.0 apm install
+          pipx run --spec apm-cli==0.34.0 apm audit --ci
+      - name: Push the installed skills
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The installed skills already match apm.lock.yaml."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Install the skills that apm.lock.yaml names"
+          git push

@@ -1,0 +1,37 @@
+lockfile_version: '1'
+apm_version: 0.34.0
+dependencies:
+- repo_url: airohq/agent-skills
+  name: documentation-writer
+  host: github.com
+  resolved_commit: 4c83913c6629ae088fd11dcb2597d37475b1ec2b
+  resolved_ref: v0.2.0
+  version: unknown
+  virtual_path: skills/documentation-writer
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/documentation-writer
+  - .agents/skills/documentation-writer/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/documentation-writer/SKILL.md: sha256:734152ca68ca1d1dc6f20f07efa8519c96b463464e4d2d6a94d4ae578fc83e1e
+  content_hash: sha256:1b2e7c3124adc67626ee283b22be3675ea7d177e7b55b077e14c78da8936b7b7
+deployments:
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/documentation-writer
+  runtime: null
+  scope: project
+  owners:
+  - airohq/agent-skills/skills/documentation-writer
+  active_owner: airohq/agent-skills/skills/documentation-writer
+  content_hash: null
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/documentation-writer/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - airohq/agent-skills/skills/documentation-writer
+  active_owner: airohq/agent-skills/skills/documentation-writer
+  content_hash: sha256:734152ca68ca1d1dc6f20f07efa8519c96b463464e4d2d6a94d4ae578fc83e1e
